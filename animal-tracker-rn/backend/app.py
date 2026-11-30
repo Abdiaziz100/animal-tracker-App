@@ -18,7 +18,10 @@ if database_url.startswith("postgres://"):
 
 app.config["SQLALCHEMY_DATABASE_URI"] = database_url
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
-app.config["JWT_SECRET_KEY"] = os.environ.get("JWT_SECRET", "govt-livestock-secret-2024-secure")
+jwt_secret = os.environ.get("JWT_SECRET")
+if not jwt_secret:
+    raise RuntimeError("JWT_SECRET environment variable is not set")
+app.config["JWT_SECRET_KEY"] = jwt_secret
 app.config["JWT_ACCESS_TOKEN_EXPIRES"] = timedelta(days=30)
 
 db = SQLAlchemy(app)
@@ -381,22 +384,6 @@ def admin_users():
 @app.route("/ping")
 def ping():
     return {"status": "ok", "timestamp": datetime.utcnow().isoformat()}, 200
-
-# ── KEEP ALIVE (prevents Render free tier sleep) ──────────────────────────────
-import threading
-def keep_alive():
-    import time
-    while True:
-        time.sleep(300)  # ping every 5 minutes
-        try:
-            import urllib.request
-            urllib.request.urlopen("https://animal-tracker-app-6.onrender.com/ping", timeout=10)
-        except Exception:
-            pass
-
-if os.environ.get("RENDER"):
-    t = threading.Thread(target=keep_alive, daemon=True)
-    t.start()
 
 @app.route("/")
 def home():
