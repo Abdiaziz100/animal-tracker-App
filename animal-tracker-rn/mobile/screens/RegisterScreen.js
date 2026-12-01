@@ -1,8 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, Alert, ActivityIndicator, StyleSheet, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
 import { useAuth } from '../context/AuthContext';
-import axios from 'axios';
-import { API_URL } from '../config';
 
 export default function RegisterScreen({ navigation }) {
   const [fullName, setFullName]           = useState('');
@@ -13,18 +11,8 @@ export default function RegisterScreen({ navigation }) {
   const [password, setPassword]           = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [loading, setLoading]             = useState(false);
-  const [waking, setWaking]               = useState(true);
   const [emailError, setEmailError]       = useState('');
   const { register } = useAuth();
-
-  useEffect(() => { wakeUpBackend(); }, []);
-
-  const wakeUpBackend = async () => {
-    try {
-      await axios.get(`${API_URL.replace('/api', '')}/ping`, { timeout: 90000 });
-    } catch (e) {}
-    setWaking(false);
-  };
 
   const handleRegister = async () => {
     setEmailError('');
@@ -71,13 +59,6 @@ export default function RegisterScreen({ navigation }) {
           <Text style={s.subtitle}>Official Farmer Registration</Text>
         </View>
 
-        {waking && (
-          <View style={s.wakingBox}>
-            <ActivityIndicator color="#16a34a" size="small" />
-            <Text style={s.wakingText}>  Waking up server (~30 sec)...</Text>
-          </View>
-        )}
-
         <View style={s.inner}>
           <View style={s.section}>
             <Text style={s.sectionTitle}>👤 Personal Details</Text>
@@ -123,13 +104,13 @@ export default function RegisterScreen({ navigation }) {
           </View>
 
           <TouchableOpacity
-            style={[s.btn, (loading || waking) && s.btnDisabled]}
+            style={[s.btn, loading && s.btnDisabled]}
             onPress={handleRegister}
-            disabled={loading || waking}
+            disabled={loading}
           >
             {loading
               ? <ActivityIndicator color="white" />
-              : <Text style={s.btnText}>{waking ? 'Please wait...' : 'Create Account'}</Text>
+              : <Text style={s.btnText}>Create Account</Text>
             }
           </TouchableOpacity>
 
@@ -151,8 +132,6 @@ const s = StyleSheet.create({
   emoji: { fontSize: 48 },
   title: { fontSize: 26, fontWeight: 'bold', color: 'white', marginTop: 8 },
   subtitle: { color: '#d1fae5', marginTop: 4 },
-  wakingBox: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', padding: 10, backgroundColor: '#f0fdf4' },
-  wakingText: { color: '#16a34a', fontSize: 13 },
   inner: { padding: 16 },
   section: { backgroundColor: 'white', padding: 16, borderRadius: 16, marginBottom: 16, elevation: 2, shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.1, shadowRadius: 3 },
   sectionTitle: { fontSize: 15, fontWeight: '700', color: '#1f2937', marginBottom: 12 },
