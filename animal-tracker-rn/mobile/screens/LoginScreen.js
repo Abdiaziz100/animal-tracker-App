@@ -5,17 +5,19 @@ import {
   Platform, ScrollView, StatusBar
 } from 'react-native';
 import { useAuth } from '../context/AuthContext';
+import { useNotifications } from '../context/NotificationContext';
 
 export default function LoginScreen({ navigation }) {
   const [email, setEmail]       = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading]   = useState(false);
   const { login } = useAuth();
+  const { expoPushToken } = useNotifications();
 
   const handleLogin = async () => {
     if (!email || !password) { Alert.alert('Error', 'Please enter email and password'); return; }
     setLoading(true);
-    const result = await login(email, password);
+    const result = await login(email, password, expoPushToken);
     setLoading(false);
     if (!result.success) Alert.alert('Login Failed', result.error);
   };
